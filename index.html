@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PopQuiz Live - On-the-Fly Interactive Quiz Platform</title>
+  <meta name="description" content="An elegant and responsive web application for teachers to create pop quizzes on the fly and students to take them in real-time.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Glowing Background Orbs -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-container" id="btn-logo-home">
+        <div class="logo-icon">Q</div>
+        <div class="logo-text">PopQuiz<span class="text-secondary">Live</span></div>
+      </div>
+      <div class="header-actions">
+        <div id="role-indicator" class="student-identity-card" style="display: none;">
+          <div class="student-avatar" id="role-avatar">T</div>
+          <span id="role-name" style="font-weight: 600;">Teacher Mode</span>
+        </div>
+        <button id="btn-change-role" class="btn btn-outline btn-sm" style="display: none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Switch Role
+        </button>
+      </div>
+    </header>
+
+    <main style="flex: 1; display: flex; flex-direction: column;">
+      
+      <!-- VIEW 1: Role Selection (Landing Page) -->
+      <section id="view-role-selection" class="view-panel active role-selection-view">
+        <h1 class="hero-title">On-the-Fly Pop Quizzes</h1>
+        <p class="hero-subtitle">Engage your classroom instantly. Create, sit, and analyze pop quizzes in real-time with our zero-setup dashboard.</p>
+        
+        <div class="roles-grid">
+          <!-- Teacher Card -->
+          <div class="role-card role-teacher" id="card-select-teacher">
+            <div class="role-icon-wrapper">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </div>
+            <h3>I am a Teacher</h3>
+            <p>Design custom quizzes, load MBA materials, and monitor live student grades instantly.</p>
+          </div>
+          
+          <!-- Student Card -->
+          <div class="role-card role-student" id="card-select-student">
+            <div class="role-icon-wrapper">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+            <h3>I am a Student</h3>
+            <p>Join a live pop quiz published by your teacher and test your knowledge.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Teacher Dashboard -->
+      <section id="view-teacher-dashboard" class="view-panel">
+        <div class="teacher-grid">
+          <!-- Left Column: Quiz Builder / Loader -->
+          <div class="teacher-left-col">
+            <!-- MBA Library Card -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrapper">
+                  <svg class="panel-title-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <h2>MBA Pop Quiz Library</h2>
+                </div>
+                <span class="library-badge">Quick Load</span>
+              </div>
+              <p class="mb-4" style="color: var(--text-muted); font-size: 0.9rem;">Instantly launch a pre-designed, high-quality assessment matching MBA criteria:</p>
+              
+              <div class="mba-library-list" id="mba-library-list">
+                <!-- Rendered dynamically from sample-data.js -->
+              </div>
+            </div>
+
+            <!-- Quiz Creator Card -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrapper">
+                  <svg class="panel-title-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  <h2>Create a Pop Quiz</h2>
+                </div>
+              </div>
+              
+              <div class="quiz-creator-section">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="form-group">
+                    <label class="form-label" for="quiz-title">Quiz Title</label>
+                    <input type="text" id="quiz-title" class="form-control" placeholder="e.g. Competitive Strategy Midterm">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="quiz-subject">Subject</label>
+                    <input type="text" id="quiz-subject" class="form-control" placeholder="e.g. Strategic Management">
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="quiz-duration">Time Limit (Minutes)</label>
+                  <input type="number" id="quiz-duration" class="form-control" value="5" min="1" max="120">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="quiz-description">Description</label>
+                  <input type="text" id="quiz-description" class="form-control" placeholder="e.g. A quick assessment on core industry analysis frameworks.">
+                </div>
+
+                <!-- Questions List Header -->
+                <div class="flex-between mt-4" style="border-top: 1px solid var(--panel-border); padding-top: 1.5rem;">
+                  <h3>Questions (<span id="creator-questions-count">0</span>)</h3>
+                  <div class="flex-gap-2">
+                    <button class="btn btn-outline btn-sm" id="btn-add-mcq">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                      Multiple Choice
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btn-add-sa">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                      Short Answer
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Dynanically added question builders -->
+                <div class="questions-container" id="creator-questions-container">
+                  <!-- Question forms injected here -->
+                </div>
+
+                <button class="btn btn-primary" id="btn-publish-quiz" style="width: 100%; margin-top: 1.5rem;" disabled>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                  Publish Pop Quiz Live
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Tracking -->
+          <div class="teacher-right-col">
+            <div class="panel" style="position: sticky; top: 1.5rem;">
+              <div class="panel-header">
+                <div class="panel-title-wrapper">
+                  <div class="status-badge status-passed" style="animation: pulse-danger 2s infinite alternate; width: 10px; height: 10px; padding: 0; border-radius: 50%;"></div>
+                  <h2>Live Monitoring Room</h2>
+                </div>
+              </div>
+
+              <!-- Active Status Info -->
+              <div id="live-quiz-details" style="display: none;">
+                <div class="active-quiz-status-card">
+                  <div>
+                    <h3 id="live-quiz-title" style="font-size: 1.15rem;">Corporate Finance</h3>
+                    <p id="live-quiz-subject" style="font-size: 0.8rem; color: var(--text-muted);">Subject: Finance</p>
+                  </div>
+                  <div class="quiz-code-badge" title="Share this code with students to join">
+                    <span id="live-quiz-code">FIN12</span>
+                  </div>
+                </div>
+
+                <!-- Aggregated Stats -->
+                <div class="stats-grid">
+                  <div class="stat-item">
+                    <div class="stat-val" id="stat-submissions">0</div>
+                    <div class="stat-lbl">Submissions</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-val teal-glow" id="stat-avg-score">0%</div>
+                    <div class="stat-lbl">Avg Score</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-val" id="stat-pass-rate" style="color: var(--success);">0%</div>
+                    <div class="stat-lbl">Pass Rate</div>
+                  </div>
+                </div>
+
+                <div class="flex-between mb-4">
+                  <h3 style="font-size: 1.1rem;">Student Standings</h3>
+                  <button id="btn-close-submissions" class="btn btn-danger btn-sm">Close Quiz</button>
+                </div>
+
+                <!-- Submissions Table -->
+                <div class="submissions-table-container">
+                  <table class="table" id="submissions-table">
+                    <thead>
+                      <tr>
+                        <th>Student Name</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Duration</th>
+                      </tr>
+                    </thead>
+                    <tbody id="submissions-list-body">
+                      <!-- Submission rows injected here -->
+                    </tbody>
+                  </table>
+                  <div id="table-empty-state" class="placeholder-empty">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <p>Waiting for students to submit...</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inactive Room Placeholder -->
+              <div id="live-quiz-inactive" class="placeholder-empty" style="padding: 5rem 1.5rem;">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <h3>No Active Quiz Session</h3>
+                <p class="mt-4" style="max-width: 250px;">Publish a quiz or load one from the MBA library to start receiving real-time student grades.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Student View -->
+      <section id="view-student-dashboard" class="view-panel">
+        
+        <!-- Registration Lobby (Register Name) -->
+        <div id="student-register-view" class="panel panel-interactive" style="max-width: 480px; margin: 4rem auto; text-align: center;">
+          <div class="role-icon-wrapper" style="margin: 0 auto 1.5rem; background: rgba(17, 212, 212, 0.1); color: var(--secondary);">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </div>
+          <h2 class="mb-4">Student Entrance</h2>
+          <p class="mb-4" style="color: var(--text-muted); font-size: 0.95rem;">Please enter your name to view available live pop quizzes in your session.</p>
+          
+          <div class="form-group">
+            <input type="text" id="student-name-input" class="form-control text-center" placeholder="e.g. Alex Johnson" style="font-size: 1.1rem; padding: 1rem;">
+          </div>
+          
+          <button id="btn-student-login" class="btn btn-secondary" style="width: 100%; font-size: 1.05rem; padding: 0.85rem;" disabled>
+            Enter Exam Lobby
+          </button>
+        </div>
+
+        <!-- Student Active Lobby (Available Quizzes) -->
+        <div id="student-lobby-view" style="display: none;">
+          <div class="lobby-welcome">
+            <div>
+              <h2 style="font-size: 1.75rem;">Exam Lobby</h2>
+              <p style="color: var(--text-muted);">Choose an active quiz published by your teacher to sit for the exam.</p>
+            </div>
+            <div class="student-identity-card">
+              <div class="student-avatar" id="student-avatar-display">A</div>
+              <span id="student-name-display" style="font-weight: 600;">Alex Johnson</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrapper">
+                <svg class="panel-title-icon" style="color: var(--secondary);" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                <h2>Available Live Quizzes</h2>
+              </div>
+            </div>
+            
+            <!-- List of quizzes -->
+            <div class="active-quizzes-grid" id="student-active-quizzes">
+              <!-- Dynamically rendered -->
+            </div>
+
+            <!-- Empty Lobby state -->
+            <div id="student-lobby-empty" class="placeholder-empty" style="padding: 6rem 1.5rem;">
+              <svg style="animation: pulse-danger 2.5s infinite alternate;" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <h3>No Quizzes Live Right Now</h3>
+              <p class="mt-4" style="max-width: 320px;">Your instructor hasn't published any pop quizzes yet. Keep this window open—it will refresh instantly when a quiz goes live!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Exam Room (Sitting for Exam) -->
+        <div id="student-exam-view" class="exam-layout" style="display: none;">
+          <div class="exam-header">
+            <div>
+              <h2 id="exam-quiz-title" style="font-size: 1.5rem;">Strategic Management</h2>
+              <p id="exam-quiz-subject" style="font-size: 0.85rem; color: var(--text-muted);">Subject: MBA Strategic Principles</p>
+            </div>
+            
+            <div class="timer-box" id="exam-timer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span id="exam-timer-text">05:00</span>
+            </div>
+          </div>
+
+          <div class="progress-container">
+            <div class="progress-bar-fill" id="exam-progress-fill"></div>
+          </div>
+
+          <div class="panel question-card">
+            <div class="question-number" id="exam-question-number">Question 1 of 3</div>
+            <div class="question-text" id="exam-question-text">Loading question text...</div>
+
+            <!-- MCQ container -->
+            <div class="options-grid" id="exam-options-container">
+              <!-- Rendered options buttons -->
+            </div>
+
+            <!-- Short Answer container -->
+            <div id="exam-shortanswer-container" style="display: none; margin-bottom: 2rem;">
+              <div class="form-group">
+                <label class="form-label" for="student-short-answer">Your Answer</label>
+                <input type="text" id="student-short-answer" class="form-control" placeholder="Type your answer here..." style="padding: 1.1rem; font-size: 1.1rem;">
+              </div>
+            </div>
+
+            <div class="nav-actions">
+              <button class="btn btn-outline" id="btn-exam-prev">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Previous
+              </button>
+              <button class="btn btn-secondary" id="btn-exam-next">
+                Next
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+              <button class="btn btn-primary" id="btn-exam-submit" style="display: none;">
+                Submit Exam
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Exam Report / Scorecard -->
+        <div id="student-report-view" class="report-layout" style="display: none;">
+          <div class="panel">
+            <h2 class="mb-4" style="font-size: 2rem;">Exam Report Card</h2>
+            
+            <div class="score-radial-wrapper">
+              <svg class="score-radial-svg">
+                <defs>
+                  <linearGradient id="radial-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--secondary)" />
+                    <stop offset="100%" stop-color="var(--primary)" />
+                  </linearGradient>
+                </defs>
+                <circle class="score-radial-bg" cx="90" cy="90" r="75"></circle>
+                <circle class="score-radial-progress" id="report-radial-progress" cx="90" cy="90" r="75"></circle>
+              </svg>
+              <div class="score-center-text">
+                <div class="score-big-num" id="report-score-percent">85%</div>
+                <div class="score-total-lbl" id="report-score-fraction">6/7 Correct</div>
+              </div>
+            </div>
+
+            <p class="report-summary-text" id="report-message">Congratulations! You successfully completed this assessment.</p>
+            
+            <div class="stats-grid" style="max-width: 400px; margin: 0 auto 2.5rem;">
+              <div class="stat-item">
+                <div class="stat-val" id="report-stat-time">0m 45s</div>
+                <div class="stat-lbl">Time Taken</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-val teal-glow" id="report-stat-status">PASSED</div>
+                <div class="stat-lbl">Status</div>
+              </div>
+            </div>
+
+            <h3 class="report-review-title">Question Breakdown</h3>
+            <div id="report-questions-review">
+              <!-- Review cards injected here -->
+            </div>
+
+            <button class="btn btn-primary mt-4" id="btn-report-back" style="width: 100%;">
+              Return to Lobby
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Join Confirmation Dialog / Modal -->
+  <div class="modal-overlay" id="confirm-join-modal">
+    <div class="modal-content">
+      <h3 class="modal-title">Ready to Start?</h3>
+      <p class="modal-desc" id="confirm-modal-desc">You are about to start the corporate finance exam. Once started, the timer cannot be paused.</p>
+      
+      <div style="background: rgba(0, 45, 98, 0.03); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--panel-border); margin-bottom: 1.5rem; text-align: center;">
+        <span class="form-label">Time Limit</span>
+        <span id="confirm-modal-time" style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--secondary);">5 Minutes</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="btn-join-cancel">Cancel</button>
+        <button class="btn btn-secondary" id="btn-join-start">Start Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load script files -->
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
